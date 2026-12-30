@@ -1,6 +1,6 @@
-# Skybreak
+# Chaos
 
-Run `Start-Skybreak.bat`. Use **Tab** to set names and teams or scan a controller or spectator QR code on the same trusted Wi-Fi. The host browser stores names, avatars, styles, and career stats locally. Use a different name for each player so their records stay separate.
+Run `Start-Chaos.bat`. Use **Tab** to set names and teams or scan a controller or spectator QR code on the same trusted Wi-Fi. The host browser stores names, avatars, styles, and career stats locally. Use a different name for each player so their records stay separate.
 
 ## Lobby
 

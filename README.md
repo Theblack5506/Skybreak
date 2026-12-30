@@ -1,4 +1,4 @@
-# Skybreak
+# Chaos
 
 Local arena fighter for up to eight players. See PLAY.md for controls. Open the host page on 127.0.0.1 and use Tab to display the phone QR codes.
 

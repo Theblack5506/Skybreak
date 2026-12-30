@@ -156,13 +156,13 @@ function seasonHUD(){
 }
 let ranks={}
 try{
- const s=JSON.parse(localStorage.getItem('skybreak-season')||'{}')
+ const s=JSON.parse(localStorage.getItem('chaos-season')||localStorage.getItem('skybreak-season')||'{}')
  if(s.profiles)profiles.splice(0,8,...s.profiles)
  if(s.styles)costumes.splice(0,8,...s.styles)
  ranks=s.ranks||{}
 }catch{}
 function storeSeason(){
- try{localStorage.setItem('skybreak-season',JSON.stringify({profiles,styles:costumes,ranks}))}catch{}
+ try{localStorage.setItem('chaos-season',JSON.stringify({profiles,styles:costumes,ranks}))}catch{}
 }
 function career(i){return ranks['@'+alias(i)]||{wins:0,games:0,ko:0,damage:0,mvp:0,combo:0}}
 function unlocks(i){const a=career(i);return Number(a.games>=1)+Number(a.wins>=3)}
@@ -177,7 +177,7 @@ function saveRanks(side){
 const ranking=document.createElement('dialog')
 document.body.append(ranking)
 function showRanks(){
- ranking.innerHTML='<h2>SKYBREAK / Local legends</h2><p>Play a round to earn Solar gold. Win three for Polar crystal. Cycle skins with X or slash.</p><table style="width:100%;text-align:left;line-height:2"><thead><tr><th>Player</th><th>Wins</th><th>Games</th><th>KOs</th><th>Damage</th><th>MVP</th><th>Medals</th></tr></thead><tbody></tbody></table><p>Medals reward a win, a three-hit combo, ten KOs and an MVP.</p><button>Return to lobby</button>'
+ ranking.innerHTML='<h2>CHAOS / Local legends</h2><p>Play a round to earn Solar gold. Win three for Polar crystal. Cycle skins with X or slash.</p><table style="width:100%;text-align:left;line-height:2"><thead><tr><th>Player</th><th>Wins</th><th>Games</th><th>KOs</th><th>Damage</th><th>MVP</th><th>Medals</th></tr></thead><tbody></tbody></table><p>Medals reward a win, a three-hit combo, ten KOs and an MVP.</p><button>Return to lobby</button>'
  for(const [key,a] of Object.entries(ranks).sort((a,b)=>b[1].wins-a[1].wins||b[1].ko-a[1].ko)){
   const row=ranking.querySelector('tbody').insertRow()
   for(const value of [key.slice(1),a.wins,a.games,a.ko,a.damage,a.mvp,[a.wins&&'Victor',a.combo>=3&&'Chain',a.ko>=10&&'Hunter',a.mvp&&'Star'].filter(Boolean).join(' / ')])row.insertCell().textContent=value

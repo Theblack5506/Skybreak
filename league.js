@@ -6,7 +6,7 @@ const dialog=document.createElement('dialog')
 dialog.innerHTML=`<style>
 dialog{background:#15142d;color:#fff4dc;border:1px solid #7a7196;border-radius:18px;width:min(90vw,860px);font:600 15px system-ui;padding:24px}
 dialog::backdrop{background:#09071ad9}dialog h2{margin:0 0 12px;color:#72efe4}dialog section{display:flex;gap:14px;justify-content:space-between;flex-wrap:wrap}dialog input,dialog select,dialog button{background:#302b4d;color:white;border:1px solid #686482;border-radius:7px;font:inherit;padding:7px;margin:4px}dialog button{cursor:pointer}dialog button:hover{background:#564d85}dialog img{display:block;width:152px;border-radius:8px;margin:10px auto}dialog aside{text-align:center}dialog input{width:112px}dialog small{color:#cbc8e0}#playnow{background:#ffe299;color:#17142e}
-</style><h2>SKYBREAK / Match setup</h2>
+</style><h2>CHAOS / Match setup</h2>
 <section><div><div id="rosterEdit"></div>
 <button id="balance">Balance teams</button><button id="shuffle">Shuffle teams</button><br>
 <label>Series <select id="rounds"><option value="1">Single match</option><option value="3">Best of 3</option><option value="5">Best of 5</option></select></label>

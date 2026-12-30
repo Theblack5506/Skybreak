@@ -1,4 +1,4 @@
-<!doctype html><meta charset=utf-8><title>Skybreak • Summit duel</title>
+<!doctype html><meta charset=utf-8><title>Chaos • Summit duel</title>
 <style>body{margin:0;background:#100e23;display:grid;place-items:center;height:100vh}canvas{width:min(100vw,177.777vh);aspect-ratio:16/9}</style>
 <canvas width="1280" height="720"></canvas>
 <script src="expansion.js"></script>
@@ -925,7 +925,7 @@ function lobby(){
  box(0,0,1280,720,g)
  for(let j=0;j<66;j++)dot((j*307+time*.46)%1280,(j*129+Math.sin(time*.02+j)*22)%720,2+j%3,'#95ffff24')
  label(tourney?'TOURNAMENT':'I   '+modes[rule],185,53,23,teamColors[0])
- label('SKYBREAK    /    '+players.length+' OF 8',640,49,30)
+ label('CHAOS    /    '+players.length+' OF 8',640,49,30)
  label('O   Bots '+players.filter(p=>p.bot).length+'    L   '+['Easy','Normal','Hard'][level],1070,53,21,teamColors[1])
  label((url?'Wi-Fi   '+url+'      ':'')+'Space  Preview    F/K  Ready    G/L  FX    Q  Guide    V  Ranks',640,98,19)
  for(let i=0;i<8;i++){

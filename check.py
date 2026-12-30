@@ -277,7 +277,7 @@ async def check():
                 players[1].x=players[0].x+170
                 powerLock(players[0]);powerLock(players[1]);if(!duel)throw Error('duel')
                 press('KeyF');if(!duel.points[duel.pair.indexOf(players[0])])throw Error('duel input')
-                if(!localStorage.getItem('skybreak-season'))throw Error('save')
+                if(!localStorage.getItem('chaos-season'))throw Error('save')
                 showRanks();ranking.close();reset()
                 for(const fighter of players){for(let i=0;i<12;i++){
                  fighter.gear=400;fighter.item=i-8;fighter.bare=false;fighter.attack=0;startMove(fighter,true);fighter.attack=action(fighter).end+2;sampleAttack(fighter);draw()
