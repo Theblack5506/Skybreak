@@ -1,0 +1,87 @@
+<meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no">
+<meta charset="utf-8"><style>[hidden]{display:none!important}input,select{font:16px system-ui;padding:5px;max-width:40vw}*{touch-action:none;user-select:none}body{background:#17142e;color:white;text-align:center;font:bold 20px sans-serif}main{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;height:68dvh}button{font:bold 3.35vmin sans-serif;border:0;border-radius:18px;background:#64eee3;color:#17142e}button:active{background:#ff966a}
+body{margin:6px}p{margin:1.4dvh auto;font-size:clamp(14px,3.5vmin,20px)}
+#pick{margin:1.5dvh auto;display:flex;align-items:center;gap:12px;background:#242545;border:1px solid var(--accent);border-radius:12px;overflow:hidden;text-align:left;max-width:640px}
+#pick img{width:45%;max-height:25dvh;object-fit:contain;background:#100e23}
+#pick div{padding:6px 8px 6px 0;font-size:clamp(11px,2.8vmin,15px);font-weight:400}
+#pick strong{display:block;font-size:clamp(16px,4vmin,24px);margin:3px 0;color:var(--accent)}
+#pick small{letter-spacing:2px;font-weight:bold}
+body:has(#pick:not([hidden])) main{height:36dvh}
+@media(orientation:landscape){body:has(#pick:not([hidden])) main{width:52%;height:49dvh;margin-left:auto;margin-top:2dvh}#pick{float:left;width:45%;display:block;text-align:center}#pick img{width:100%;max-height:34dvh}#pick div{padding:4px}}
+#choices button{padding:6px 12px;font-size:14px}#choices select{font-size:14px}#choices{margin:4px} @media(orientation:landscape){#choices{margin-left:46%}}
+</style>
+<p>Connecting</p><div id="profile"><input maxlength="10" placeholder="Your name"><select aria-label="Avatar"></select> <a href="/watch" style="color:white">Watch live</a></div><section id="pick" hidden aria-live="polite"><img alt=""><div><small>HOST PICK</small><strong></strong><span></span></div></section><div id="choices" hidden><select aria-label="Suggest arena"></select><button id="confirm">Ready</button><button id="look">Effects</button></div><main></main><img id="cinema" hidden alt="Live arena preview" style="position:fixed;inset:0;width:100%;height:100%;background:#100e23;object-fit:contain">
+<script>
+let ws,code='',token=sessionStorage.getItem('skySeat')
+if(!token){token=Array.from(crypto.getRandomValues(new Uint8Array(18)),x=>x.toString(16).padStart(2,'0')).join('');sessionStorage.setItem('skySeat',token)}
+const options=document.querySelector('#choices'),vote=options.querySelector('select')
+vote.onchange=()=>ws.send('vote:'+vote.value)
+document.querySelector('#confirm').onclick=()=>{ws.send('3');ws.send('u3')}
+document.querySelector('#look').onclick=()=>{ws.send('4');ws.send('u4')}
+let title=document.querySelector('p')
+let seat,livePreview=false,frameURL
+const cinema=document.querySelector("#cinema")
+cinema.onclick=()=>{livePreview=false;cinema.hidden=true}
+const panel=document.querySelector('#profile'),edit=panel.querySelector('input'),icon=panel.querySelector('select')
+for(const b of ['★','◆','☀','♛','♞','♥','☾','⚡'])icon.add(new Option(b))
+edit.onchange=icon.onchange=()=>{if(ws.readyState===1)ws.send('name:'+edit.value+'|'+icon.selectedIndex)}
+function connect(){
+ ws=new WebSocket('ws://'+location.host+'/pad?token='+token+'&code='+encodeURIComponent(code))
+ ws.onmessage=e=>{
+ if(typeof e.data!=='string'){
+  if(!livePreview)return
+  if(frameURL)URL.revokeObjectURL(frameURL)
+  cinema.src=frameURL=URL.createObjectURL(e.data);cinema.hidden=false;return
+ }
+ if(!e.data.startsWith('{')){
+  title.textContent=e.data
+  seat=Number(e.data.split(' ')[1])-1
+  return
+ }
+ const state=JSON.parse(e.data)
+ if(state.pulse){navigator.vibrate?.(state.pulse);return}
+ let {mode,roster,flight,arena}=state,p=roster.find(q=>q.i===seat)
+ livePreview=!!state.cinema
+ if(!livePreview)cinema.hidden=true
+ options.hidden=mode!=='ready'
+ if(state.maps&&vote.length===0){
+  vote.add(new Option('Suggest map',''))
+  state.maps.forEach((s,i)=>vote.add(new Option(s,i)))
+ }
+ document.querySelector('#confirm').textContent=p?.ready?'Ready ✓':'Ready'
+ document.querySelector('#look').textContent='FX '+(p?.fx||0)
+ const pick=document.querySelector('#pick')
+ pick.hidden=mode!=='ready'||!arena
+ if(!pick.hidden){
+  const image=pick.querySelector('img')
+  if(image.src!==arena.src)image.src=arena.src
+  pick.style.setProperty('--accent',arena.color)
+  pick.querySelector('strong').textContent=arena.name
+  pick.querySelector('span').textContent=arena.hint
+ }
+ if(!p){title.textContent="Waiting for your match";document.querySelector("main").hidden=true;return}
+ document.querySelector("main").hidden=false
+ title.style.color=p.team==='BLUE'?'#60cdff':'#ff807b'
+ title.textContent='P'+(seat+1)+' / '+p.team+' / '+p.name
+ const lobby=mode==='ready';panel.hidden=!lobby
+ document.querySelector('main').style.gridTemplateColumns=lobby?'repeat(2,1fr)':'repeat(4,1fr)'
+ document.querySelectorAll('main button').forEach((b,i)=>{
+  b.hidden=lobby?i>2&&i!==9&&i!==14:i===14
+  b.textContent=flight&&!lobby&&(i===2||i===10||i===5)?({2:'Jet up',10:'Jet down',5:'Boost'})[i]:i===9?(p.bare?'Equip':'Unarmed'):lobby&&i===14?'Style':lobby?['< Fighter','Fighter >','Switch team'][i]:(i>=6&&i<=8?(i-5)+' '+p.abilities[i-6]:b.dataset.name)
+ })
+}
+ ws.onclose=e=>{
+  cinema.hidden=true
+  if(e.code===4001){code=prompt('Enter four-digit room code');if(code)connect();return}
+  if(e.code===4003){title.textContent='Removed by host';return}
+  if(Number.isInteger(seat)){title.textContent='Reconnecting…';setTimeout(connect,1600)}
+ }
+}
+connect()
+;['Left','Right','Jump','Light','Heavy','Dodge','Power','Skill','Ultimate','Weapon','Aim down','Aim up','Throw','Transform','Style','Grab / throw','Trait / revive'].forEach((name,i)=>{
+let b=document.createElement('button');document.querySelector('main').append(b);b.textContent=b.dataset.name=name
+b.onpointerdown=e=>{b.setPointerCapture(e.pointerId);ws.send(String(i))}
+b.onlostpointercapture=()=>ws.send('u'+i)
+})
+oncontextmenu=e=>e.preventDefault()
+</script>
